@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d26">
+<title>خطأ أم سليم؟ – لعبة قبل التحليل</title>
+<style>
+:root{
+  --bg:#f1f6f2; --card:#ffffff; --soft:#e7f0e9; --text:#18261e; --muted:#58695f; --line:#cbd9ce;
+  --dark:#123d26; --green:#1f7a49; --blue:#2f6db5; --orange:#c46a00; --red:#b3372c; --gray:#5e7266;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1912; --card:#17251c; --soft:#203227; --text:#e8f1ea; --muted:#9db3a5; --line:#2f4638;
+         --dark:#0b2a19; --green:#3aa06a; --blue:#5b97e0; --orange:#e08a1e; --red:#e0635a; --gray:#8ea597; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:18px;line-height:1.5;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.app{max-width:480px;margin:0 auto;min-height:100%;padding:14px 14px 24px;display:flex;flex-direction:column;gap:12px}
+.top{background:var(--dark);color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.top .ic{font-size:2rem}
+.top h1{margin:0;font-size:1.25rem}
+.top p{margin:0;font-size:.85rem;opacity:.85}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hidden{display:none!important}
+h2{margin:0 0 6px;font-size:1.2rem}
+.muted{color:var(--muted);font-size:.95rem}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.type{border-radius:12px;padding:10px;color:#fff;font-weight:700;font-size:.95rem;display:flex;gap:8px;align-items:center}
+.type small{display:block;font-weight:400;font-size:.78rem;opacity:.95}
+.t-ok{background:var(--green)} .t-out{background:var(--orange)} .t-miss{background:var(--blue)} .t-bad{background:var(--red)} .t-dup{background:var(--gray)}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-weight:800;font-size:1.1rem;background:var(--dark);color:#fff;cursor:pointer;min-height:56px}
+.btn.alt{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.prog{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;flex:1}
+.prog i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:.95rem;white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{border:1px solid var(--line);padding:12px 6px;text-align:center;font-size:1.15rem}
+th{background:var(--dark);color:#fff;font-size:.95rem}
+td.hot{background:var(--soft);font-weight:800;font-size:1.4rem;outline:3px solid var(--orange);outline-offset:-3px}
+.q{font-weight:800;font-size:1.2rem;margin:4px 0 0;text-align:center}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{border:0;border-radius:16px;padding:14px 16px;color:#fff;font:inherit;font-weight:800;font-size:1.15rem;min-height:58px;text-align:right;display:flex;gap:12px;align-items:center;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.opt:disabled{opacity:.45;cursor:default}
+.opt.right{opacity:1;outline:4px solid var(--text)}
+.opt .e{font-size:1.5rem}
+.fb{border-radius:16px;padding:14px 16px;font-weight:700}
+.fb.good{background:color-mix(in srgb,var(--green) 22%,var(--card));border:2px solid var(--green)}
+.fb.bad{background:color-mix(in srgb,var(--red) 20%,var(--card));border:2px solid var(--red)}
+.fb b{display:block;font-size:1.15rem;margin-bottom:2px}
+.fb span{font-weight:400}
+.big{font-size:3.2rem;font-weight:900;text-align:center;color:var(--green);line-height:1.1}
+.center{text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.dots i{width:22px;height:22px;border-radius:50%;background:var(--soft);display:block;border:1px solid var(--line)}
+.dots i.g{background:var(--green);border-color:var(--green)} .dots i.r{background:var(--red);border-color:var(--red)}
+.tip{background:var(--dark);color:#fff;border-radius:14px;padding:12px 14px;font-size:.95rem}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="ic" aria-hidden="true">🔎</div>
+    <div><h1>خطأ أم سليم؟</h1><p>اكتشف الأخطاء قبل تحليل البيانات</p></div>
+  </header>
+
+  <!-- البداية -->
+  <section id="start" class="card">
+    <h2>كيف تلعب؟</h2>
+    <p class="muted">تظهر لك قيمة من جدول أعمار العاملين. اختر: هل هي سليمة؟ أو ما نوع الخطأ فيها؟ ثماني بطاقات فقط.</p>
+    <div class="types">
+      <div class="type t-ok"><span>✅</span><div>سليم<small>لا خطأ فيها</small></div></div>
+      <div class="type t-out"><span>🔺</span><div>متطرفة<small>بعيدة جدًا عن الباقي</small></div></div>
+      <div class="type t-miss"><span>⬜</span><div>مفقودة<small>فارغة أو غير متوفرة</small></div></div>
+      <div class="type t-bad"><span>⛔</span><div>غير صالحة<small>مستحيلة أو نص بدل رقم</small></div></div>
+      <div class="type t-dup" style="grid-column:1/-1"><span>👯</span><div>مكرّرة<small>الصف نفسه مكتوب مرتين</small></div></div>
+    </div>
+    <div style="height:14px"></div>
+    <button class="btn" id="go">ابدأ اللعب</button>
+    <p class="muted center" id="best" style="margin:10px 0 0"></p>
+  </section>
+
+  <!-- الجولة -->
+  <section id="play" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+    <div class="bar"><span class="pill" id="count">1 / 8</span><div class="prog"><i id="pg"></i></div><span class="pill">⭐ <span id="sc">0</span></span></div>
+    <div class="card">
+      <div class="q" id="question">ما حال القيمة المحاطة؟</div>
+      <table aria-label="بطاقة من جدول الأعمار">
+        <thead><tr><th>م</th><th>العامل</th><th>العمر</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="opts" id="opts">
+      <button class="opt t-ok" data-a="ok"><span class="e">✅</span>سليم</button>
+      <button class="opt t-out" data-a="out"><span class="e">🔺</span>متطرفة</button>
+      <button class="opt t-miss" data-a="miss"><span class="e">⬜</span>مفقودة</button>
+      <button class="opt t-bad" data-a="bad"><span class="e">⛔</span>غير صالحة</button>
+      <button class="opt t-dup" data-a="dup"><span class="e">👯</span>مكرّرة</button>
+    </div>
+    <div id="fb" class="fb hidden" role="status" aria-live="polite"></div>
+    <button class="btn hidden" id="next">التالي ◀</button>
+  </section>
+
+  <!-- النتيجة -->
+  <section id="end" class="card hidden">
+    <div class="center muted">نتيجتك</div>
+    <div class="big"><span id="fs">0</span><span style="font-size:1.4rem" class="muted"> / 8</span></div>
+    <p class="center" id="rank" style="font-weight:800;font-size:1.2rem"></p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="tip">تذكّر: نكتشف الأخطاء أولًا، ثم نتحقق من المصدر ونقرّر: نصحّح أو نستبعد، وبعدها فقط نبدأ التحليل.</div>
+    <div style="height:14px"></div>
+    <button class="btn" id="again">العب مرة أخرى</button>
+  </section>
+</main>
+
+<script>
+(function(){
+  var NAMES={ok:'سليم',out:'متطرفة',miss:'مفقودة',bad:'غير صالحة',dup:'مكرّرة'};
+  // كل بطاقة: صفوف للعرض، فهرس الخلية المحاطة، الإجابة، الشرح
+  var POOL=[
+    {rows:[['3','خالد','112']],hot:0,a:'out',why:'112 بعيدة جدًا عن بقية الأعمار، فنتحقق من المصدر قبل التحليل.'},
+    {rows:[['2','سارة','29']],hot:0,a:'ok',why:'29 عمر معقول لعامل: لا خطأ هنا.'},
+    {rows:[['5','عمر','']],hot:0,a:'miss',why:'الخلية فارغة، أي أن العمر مفقود.'},
+    {rows:[['6','رنا','\u200E-27']],hot:0,a:'bad',why:'العمر لا يكون سالبًا، فالقيمة مستحيلة.'},
+    {rows:[['8','هدى','ثلاثون']],hot:0,a:'bad',why:'العمر مكتوب نصًّا بدل رقم، فلا يدخل في الحسابات.'},
+    {rows:[['9','سامي','5']],hot:0,a:'out',why:'عامل عمره 5 سنوات غير معقول، فهي قيمة متطرفة منخفضة.'},
+    {rows:[['4','ليلى','41']],hot:0,a:'ok',why:'41 عمر معقول: لا خطأ هنا.'},
+    {rows:[['1','أحمد','34'],['11','أحمد','34']],hot:-1,a:'dup',why:'الصفان 1 و11 متطابقان تمامًا: صف مكرّر يجب حذف أحدهما.'},
+    {rows:[['10','منى','45']],hot:0,a:'ok',why:'45 عمر معقول: لا خطأ هنا.'},
+    {rows:[['12','يوسف','غير متوفر']],hot:0,a:'miss',why:'عبارة «غير متوفر» تعني أن العمر غير معروف، فهو مفقود.'},
+    {rows:[['7','كريم','250']],hot:0,a:'out',why:'250 قيمة بعيدة جدًا وغير معقولة، فهي متطرفة.'},
+    {rows:[['13','دانة','31']],hot:0,a:'ok',why:'31 عمر معقول: لا خطأ هنا.'}
+  ];
+  var TOTAL=8;
+  var $=function(i){return document.getElementById(i);};
+  var st={deck:[],i:0,score:0,res:[],locked:false};
+
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function show(id){['start','play','end'].forEach(function(s){var e=$(s);if(s===id){e.classList.remove('hidden');}else{e.classList.add('hidden');}});
+    if(id==='play') $('play').style.display='flex';}
+  function bestLoad(){try{return parseInt(localStorage.getItem('eh_best')||'0',10)||0;}catch(e){return 0;}}
+  function bestSave(v){try{localStorage.setItem('eh_best',String(v));}catch(e){}}
+  function showBest(){var b=bestLoad();$('best').textContent=b?('أفضل نتيجة لك: '+b+' / '+TOTAL):'';}
+
+  function start(){
+    // خليط يضمن وجود سليم وخطأ: نأخذ 8 عشوائيًا
+    st.deck=shuffle(POOL).slice(0,TOTAL);st.i=0;st.score=0;st.res=[];
+    show('play');card();
+  }
+  function card(){
+    var c=st.deck[st.i];st.locked=false;
+    $('count').textContent=(st.i+1)+' / '+TOTAL;
+    $('pg').style.width=((st.i)/TOTAL*100)+'%';
+    $('sc').textContent=st.score;
+    var tb=$('rows');tb.innerHTML='';
+    c.rows.forEach(function(r){
+      var tr=document.createElement('tr');
+      r.forEach(function(v,k){var td=document.createElement('td');td.textContent=v;if(k===2&&c.hot===0)td.className='hot';tr.appendChild(td);});
+      tb.appendChild(tr);
+    });
+    $('question').textContent=c.rows.length>1?'ما حال هذين الصفين؟':'ما حال العمر المحاط؟';
+    var bs=document.querySelectorAll('.opt');
+    for(var k=0;k<bs.length;k++){bs[k].disabled=false;bs[k].classList.remove('right');}
+    $('fb').classList.add('hidden');$('next').classList.add('hidden');
+  }
+  function answer(a){
+    if(st.locked)return;st.locked=true;
+    var c=st.deck[st.i],ok=(a===c.a);
+    if(ok)st.score++;st.res.push(ok);
+    var bs=document.querySelectorAll('.opt');
+    for(var k=0;k<bs.length;k++){bs[k].disabled=true;if(bs[k].dataset.a===c.a){bs[k].disabled=false;bs[k].classList.add('right');}}
+    var fb=$('fb');fb.className='fb '+(ok?'good':'bad');
+    fb.innerHTML='<b></b><span></span>';
+    fb.children[0].textContent=ok?'أحسنت! ✔':('ليست «'+NAMES[a]+'»، الصحيح: '+NAMES[c.a]);
+    fb.children[1].textContent=c.why;
+    $('sc').textContent=st.score;
+    $('pg').style.width=((st.i+1)/TOTAL*100)+'%';
+    $('next').textContent=(st.i+1===TOTAL)?'شاهد نتيجتك ◀':'التالي ◀';
+    $('next').classList.remove('hidden');
+    $('next').focus({preventScroll:false});
+    if(fb.scrollIntoView)fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+  function next(){
+    st.i++;
+    if(st.i>=TOTAL){finish();}else{card();window.scrollTo(0,0);}
+  }
+  function finish(){
+    $('fs').textContent=st.score;
+    $('rank').textContent=st.score>=7?'🏆 صيّاد أخطاء ممتاز!':(st.score>=5?'👍 أداء جيد، حاول مرة أخرى!':'💪 تدرّب أكثر وستتحسن!');
+    var d=$('dots');d.innerHTML='';st.res.forEach(function(r){var i=document.createElement('i');i.className=r?'g':'r';d.appendChild(i);});
+    if(st.score>bestLoad())bestSave(st.score);
+    show('end');window.scrollTo(0,0);
+  }
+  $('go').onclick=start;
+  $('again').onclick=start;
+  $('next').onclick=next;
+  $('opts').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled)answer(b.dataset.a);});
+  showBest();
+})();
+</script>
+</body>
+</html>
